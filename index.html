@@ -676,7 +676,12 @@
 
     .victory-backdrop.hidden {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
+    }
+
+    .victory-backdrop.hidden * {
+      pointer-events: none !important;
     }
 
     .victory-modal {
@@ -723,7 +728,6 @@
 
     .victory-slide.active {
       opacity: 1;
-      pointer-events: auto;
     }
 
     .victory-nav {
@@ -3754,8 +3758,21 @@
     document.getElementById('victory-next').addEventListener('click', () => setVictorySlide(victorySlideIdx + 1));
     victoryDots.forEach(dot => dot.addEventListener('click', () => setVictorySlide(parseInt(dot.dataset.slide, 10))));
 
-    function closeVictoryModal() { victoryModal.classList.add('hidden'); }
-    function openVictoryModal() { victoryModal.classList.remove('hidden'); }
+    let victoryHideTimer = null;
+    function closeVictoryModal() {
+      victoryModal.classList.add('hidden');
+      clearTimeout(victoryHideTimer);
+      victoryHideTimer = setTimeout(() => {
+        if (victoryModal.classList.contains('hidden')) {
+          victoryModal.style.display = 'none';
+        }
+      }, 300);
+    }
+    function openVictoryModal() {
+      clearTimeout(victoryHideTimer);
+      victoryModal.style.display = 'flex';
+      requestAnimationFrame(() => victoryModal.classList.remove('hidden'));
+    }
 
     document.getElementById('victory-close').addEventListener('click', closeVictoryModal);
     document.getElementById('victory-enter-3d').addEventListener('click', closeVictoryModal);
